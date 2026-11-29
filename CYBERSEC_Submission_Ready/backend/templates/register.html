@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block content %}
+<h1>Create account</h1>
+<form method="post" class="stack">{% csrf_token %}
+  <label>Full name<input name="name" required maxlength="100"></label>
+  <label>Email<input name="email" type="email" required maxlength="150"></label>
+  <label>Password<input name="password" type="password" required minlength="10"></label>
+  <label>Team registration code<input name="code" type="password" required></label>
+  <button>Register as Analyst</button>
+</form><p class="muted"><a href="{% url 'login' %}">Back to login</a></p>
+{% endblock %}

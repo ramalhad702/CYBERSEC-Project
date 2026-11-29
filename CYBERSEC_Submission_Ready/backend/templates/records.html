@@ -1,0 +1,123 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="heading">
+    <div>
+        <h1>{{ conf.title }}</h1>
+        <p class="muted">View and manage security records</p>
+    </div>
+
+    {% if can_add %}
+    <a class="button" href="{% url 'record_add' kind %}">
+        + Add new
+    </a>
+    {% endif %}
+</div>
+
+<section class="panel">
+
+    <form method="get" class="search">
+        <input
+            name="q"
+            value="{{ search }}"
+            placeholder="Search records"
+        >
+
+        {% if kind == 'assets' %}
+        <select name="asset_type" aria-label="Filter by asset type">
+            <option value="">All asset types</option>
+            {% for type in asset_types %}
+            <option value="{{ type }}" {% if selected_type == type %}selected{% endif %}>{{ type }}</option>
+            {% endfor %}
+        </select>
+        <select name="criticality" aria-label="Filter by criticality">
+            <option value="">All criticality levels</option>
+            {% for level in criticality_levels %}
+            <option value="{{ level }}" {% if selected_criticality == level %}selected{% endif %}>{{ level }}</option>
+            {% endfor %}
+        </select>
+        {% endif %}
+
+        <button>Search</button>
+
+        <a class="button secondary" href="{% url kind %}">
+            Clear
+        </a>
+    </form>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>
+                        {% if kind == "assets" %}
+                            Asset ID
+                        {% elif kind == "vulnerabilities" %}
+                            Vulnerability ID
+                        {% else %}
+                            Incident ID
+                        {% endif %}
+                    </th>
+
+                    {% for name, label, control, options in conf.fields %}
+                    <th>{{ label }}</th>
+                    {% endfor %}
+
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for row in rows %}
+                <tr>
+                    <td>
+                        <strong>#{{ row.id }}</strong>
+                    </td>
+
+                    {% for value in row.values %}
+                    <td>
+                        {{ value|default_if_none:'—' }}
+                    </td>
+                    {% endfor %}
+
+                    <td>
+                        <div class="actions">
+                            {% if row.editable %}
+                            <a
+                                class="button secondary"
+                                href="{% url 'record_edit' kind row.id %}"
+                            >
+                                Edit
+                            </a>
+                            {% endif %}
+
+                            {% if can_delete %}
+                            <form
+                                method="post"
+                                action="{% url 'record_delete' kind row.id %}"
+                                class="delete-form"
+                            >
+                                {% csrf_token %}
+
+                                <button class="danger">
+                                    Delete
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="8">No records found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% endblock %}

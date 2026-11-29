@@ -1,0 +1,89 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBERSEC</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <script src="{% static 'js/app.js' %}" defer></script>
+</head>
+
+<body>
+
+{% if me %}
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="brand">⬡ CYBERSEC</div>
+        <small>Security Management</small>
+
+        <nav>
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+            <a href="{% url 'assets' %}">Assets</a>
+            <a href="{% url 'vulnerabilities' %}">Vulnerabilities</a>
+            <a href="{% url 'incidents' %}">Incidents</a>
+            <a href="{% url 'links' %}">Relationships</a>
+            <a href="{% url 'events' %}">Security Events</a>
+            <a href="{% url 'history' %}">Status History</a>
+            <a href="{% url 'reports' %}">Security Reports</a>
+        </nav>
+
+        <div class="profile">
+            <strong>{{ me.full_name }}</strong>
+            <br>
+            <small>{{ me.role }}</small>
+
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button class="secondary full">Log out</button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="content">
+        <header>
+            <button class="mobile-menu secondary"
+                    type="button"
+                    id="menuButton">
+                ☰ Menu
+            </button>
+
+            <span>Cybersecurity Incident &amp; Threat Intelligence</span>
+
+            <span class="online">● SYSTEM ONLINE</span>
+        </header>
+
+        <main>
+
+{% else %}
+
+<div class="auth-page">
+    <main class="auth-card">
+        <div class="brand big">⬡ CYBERSEC</div>
+        <p>Cybersecurity Management Platform</p>
+
+{% endif %}
+
+{% for message in messages %}
+    <div class="alert {% if message.tags %}{{ message.tags }}{% endif %}">
+        {{ message }}
+    </div>
+{% endfor %}
+
+{% block content %}
+{% endblock %}
+
+{% if me %}
+        </main>
+    </div>
+</div>
+{% else %}
+    </main>
+</div>
+{% endif %}
+
+</body>
+</html>

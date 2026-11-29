@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% block content %}
+<h1>{{title}}</h1><section class="panel form-panel"><form method="post" class="stack">{% csrf_token %}
+{% for field in fields %}<label>{{field.label}}
+{% if field.type == 'select' %}<select name="{{field.name}}" {% if field.readonly %}disabled{% endif %}>
+{% for option in field.options %}<option value="{{option}}" {% if field.value == option %}selected{% endif %}>{{option}}</option>{% endfor %}</select>
+{% else %}<input name="{{field.name}}" type="{{field.type}}" value="{{field.value}}"
+{% if field.name == 'cvss_score' %}min="0" max="10" step="0.1"{% endif %}
+{% if field.readonly %}readonly{% endif %}{% if field.name != 'location' and field.name != 'description' %}required{% endif %}>
+{% endif %}</label>{% endfor %}
+<div class="actions"><button>Save</button><a class="button secondary" href="{% url kind %}">Cancel</a></div></form></section>
+{% endblock %}

@@ -1,0 +1,68 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>Security Overview</h1>
+
+<p class="muted">
+    Monitor incidents, vulnerabilities, and assets in one place.
+</p>
+
+<div class="cards">
+    {% for label, count in counts.items %}
+    <div class="card">
+        <p>{{ label }}</p>
+        <strong>{{ count }}</strong>
+    </div>
+    {% endfor %}
+</div>
+
+<section class="panel">
+    <h2>Recent Incidents</h2>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Incident ID</th>
+                    <th>Incident</th>
+                    <th>Severity</th>
+                    <th>Status</th>
+                    <th>Detected</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for row in recent %}
+                <tr>
+                    <td>
+                        <strong>#{{ row.incident_id }}</strong>
+                    </td>
+
+                    <td>{{ row.title }}</td>
+
+                    <td>{{ row.severity }}</td>
+
+                    <td>
+                        <span class="pill">
+                            {{ row.status }}
+                        </span>
+                    </td>
+
+                    <td>{{ row.detection_time }}</td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="5">
+                        No incidents yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% endblock %}

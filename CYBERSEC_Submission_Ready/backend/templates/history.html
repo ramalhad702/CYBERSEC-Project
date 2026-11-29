@@ -1,0 +1,159 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="heading">
+    <div>
+        <h1>Incident Status History</h1>
+
+        <p class="muted">
+            Each row represents one status change.
+            The same incident ID can appear multiple times.
+        </p>
+    </div>
+</div>
+
+<section class="panel">
+
+    <form method="get" class="search history-filter">
+
+        <label for="incident-filter" class="history-label">
+            Choose an incident
+
+            <select name="incident_id" id="incident-filter">
+
+                <option value="">
+                    All incidents
+                </option>
+
+                {% for incident in incidents %}
+
+                <option
+                    value="{{ incident.incident_id }}"
+                    {% if selected and selected.incident_id == incident.incident_id %}
+                    selected
+                    {% endif %}
+                >
+                    #{{ incident.incident_id }} — {{ incident.title }}
+                </option>
+
+                {% endfor %}
+
+            </select>
+        </label>
+
+        <button type="submit">
+            Filter
+        </button>
+
+        <a class="button secondary" href="{% url 'history' %}">
+            Show all
+        </a>
+
+    </form>
+
+
+    {% if selected %}
+
+    <div class="history-summary">
+
+        <div>
+            <span class="muted">Incident</span>
+
+            <h2>
+                #{{ selected.incident_id }} — {{ selected.title }}
+            </h2>
+        </div>
+
+        <div>
+            <span class="muted">Current status</span>
+
+            <p>
+                <span class="pill">
+                    {{ selected.status }}
+                </span>
+            </p>
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    <div class="table-wrap">
+        <table>
+
+            <thead>
+                <tr>
+                    <th>History Entry ID</th>
+                    <th>Incident ID</th>
+                    <th>Incident Title</th>
+                    <th>Previous Status</th>
+                    <th>Updated Status</th>
+                    <th>Changed At</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for row in rows %}
+
+                <tr>
+                    <td>
+                        #{{ row.history_id }}
+                    </td>
+
+                    <td>
+                        <strong>
+                            #{{ row.incident_id }}
+                        </strong>
+                    </td>
+
+                    <td>
+                        {{ row.incident_title }}
+                    </td>
+
+                    <td>
+                        {{ row.old_status }}
+                    </td>
+
+                    <td>
+                        <span class="pill">
+                            {{ row.new_status }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {{ row.changed_at|date:"M j, Y, g:i A" }}
+                    </td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="6">
+                        No status changes recorded
+                        {% if selected %}
+                            for this incident
+                        {% endif %}.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+    </div>
+
+
+    <p class="muted history-note">
+        History Entry ID identifies one particular status change.
+        Incident ID identifies the security incident itself.
+        Multiple history entries can belong to the same incident.
+    </p>
+
+</section>
+
+{% endblock %}
